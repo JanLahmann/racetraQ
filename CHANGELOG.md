@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Container: the QuBins base image moved to its new GitHub org; the
+  Dockerfile now builds `FROM ghcr.io/qubins-org/images:latest-small` (same
+  tag). The release's Trivy gate passes on the new base again: the image
+  takes Ubuntu's shadow-utils update (CVE-2026-150246), the msgpack floor
+  is 1.2.3, and `.trivyignore` drops entries Trivy no longer reports and
+  adds the zip-crate findings in the base's rattler that QuBins suppresses
+  too. `.claude` and `.local` stay out of local image builds.
 - racetraq.org accessibility (family quality scan): purple text uses a lighter
   tint and the active mode button a deeper fill, so both meet WCAG AA 4.5:1;
   the EN/DE buttons are named "EN, English" / "DE, Deutsch" (the visible label

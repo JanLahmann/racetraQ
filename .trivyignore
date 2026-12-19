@@ -1,25 +1,23 @@
-# Vulnerability inherited from the QuBins base image
-# (ghcr.io/qubins/images:latest-small). racetraQ layers only its own
-# app on top and adds no new vulnerable code. pyo3's out-of-bounds read
-# in nth/nth_back (pulled via rattler and rpds in the base) is not
-# reachable in racetraQ's usage. Fixed in pyo3 0.29.0; the base image
-# has not yet rebased. Justified upstream in the QuBins .trivyignore.
-GHSA-36hh-v3qg-5jq4
+# Findings Trivy reports in the QuBins base image
+# (ghcr.io/qubins-org/images:latest-small), not in anything racetraQ adds.
+# QuBins suppresses the same IDs, with the same reasons, in its
+# .trivyignore.yaml (github.com/QuBins-org/qiskit-images). A repo-level
+# ignore file does not travel with the image, so an image built on top
+# needs its own. Checked against the base digest of 2026-12-16.
 
-# Trivy layer-resolution artefacts in the QuBins base image, not packages
-# racetraQ ships:
-#   GHSA-6v7p-g79w-8964  msgpack     reported 1.1.2  (image has 1.2.3)
-#   CVE-2025-47273       setuptools  reported 70.3.0 (image has 84.0.0)
-#   CVE-2026-97687/97689 urllib3     reported 2.7.0  (image has 2.8.0)
-# Trivy reads them from a base layer whose files a later base layer
-# replaces; the image has a single site-packages tree with the fixed
-# versions (the Dockerfile floors all three again). QuBins verified this
-# and suppresses the same IDs in its own .trivyignore
-# (github.com/QuBins/qiskit-images, "Trivy layer-resolution artefacts"),
-# but a repo-level ignore file does not travel with the image, so an image
-# built on top needs its own. Drop these when the base stops carrying the
-# superseded layers or Trivy resolves overwritten metadata across layers.
-GHSA-6v7p-g79w-8964
+# Trivy layer-resolution artefact: Trivy reports setuptools 70.3.0 from a
+# superseded base layer; the image has a single site-packages tree with
+# setuptools 84.2.1 (the Dockerfile floors it again). Drop when Trivy stops
+# reporting the superseded layer.
 CVE-2025-47273
-CVE-2026-97687
-CVE-2026-97689
+
+# The zip crate compiled into the base's rattler.abi3.so (Trivy sees zip
+# 8.6.0; fixed in 9.0.0 / 9.0.5). rattler is the base's conda library: it
+# only extracts conda packages from the channels it is pointed at, and
+# racetraQ never runs it. No pip floor can replace it, because the base's
+# conda-rattler-solver caps py-rattler below the fixed 0.28.1. Drop once the
+# base ships a py-rattler >= 0.28.1.
+CVE-2026-115905
+CVE-2026-115907
+CVE-2026-115908
+CVE-2026-115909
