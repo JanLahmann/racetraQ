@@ -527,7 +527,8 @@ def _make_estimator(mode, backend, shots: int, resilience_level: int):
     The client-side ``executor_estimator.Estimator`` (added in
     qiskit-ibm-runtime 0.50.0; it honours ``resilience_level`` on fake
     backends too) when available, else the server-side ``EstimatorV2`` that
-    0.50 deprecates.
+    0.50 deprecates. The fallback only runs below 0.50: from 0.53 the
+    top-level ``EstimatorV2`` name is the client-side primitive.
     """
     try:
         from qiskit_ibm_runtime.executor_estimator import Estimator
