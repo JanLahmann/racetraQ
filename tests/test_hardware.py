@@ -10,6 +10,7 @@ Session) is covered with stubs. Skipped wholesale when qiskit-ibm-runtime
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import sys
 import types
@@ -347,8 +348,16 @@ def test_uses_the_client_side_estimator_when_available(fake_backend):
 
 
 def test_falls_back_to_estimator_v2_on_older_runtimes(fake_backend, monkeypatch):
-    """Without the client-side Estimator (runtime < 0.48) the server-side
+    """Without the client-side Estimator (runtime < 0.50) the server-side
     primitive is used; in local mode it is not asked to mitigate at level 0."""
+    # From runtime 0.53 the top-level EstimatorV2 *is* the client-side
+    # primitive and the server-side one lives in ``server_side``; put that
+    # back so this still models < 0.50. Imported before executor_estimator
+    # is hidden, so a failure here is loud rather than a silent skip.
+    if importlib.util.find_spec("qiskit_ibm_runtime.server_side") is not None:
+        from qiskit_ibm_runtime.server_side import Estimator as ServerSide
+
+        monkeypatch.setattr("qiskit_ibm_runtime.EstimatorV2", ServerSide)
     monkeypatch.setitem(sys.modules, "qiskit_ibm_runtime.executor_estimator", None)
     fast = QuantumQFunction(CIRCUIT_CFG, seed=7)
     obs = np.random.default_rng(3).uniform(0.0, 1.0, size=(2, 4))
@@ -358,6 +367,7 @@ def test_falls_back_to_estimator_v2_on_older_runtimes(fake_backend, monkeypatch)
         hw.set_params(fast.get_params())
         q = hw.q_values(obs)
     assert type(hw._estimator).__name__ == "EstimatorV2"
+    assert not type(hw._estimator).__module__.startswith("qiskit_ibm_runtime.executor_estimator")
     assert hw._estimator.options.default_shots == 2048
     assert np.max(np.abs(q - fast.q_values(obs))) < 0.5
     assert not [w for w in caught if "resilience_level" in str(w.message)]
