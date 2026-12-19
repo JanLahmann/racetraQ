@@ -350,6 +350,14 @@ def test_falls_back_to_estimator_v2_on_older_runtimes(fake_backend, monkeypatch)
     """Without the client-side Estimator (runtime < 0.48) the server-side
     primitive is used; in local mode it is not asked to mitigate at level 0."""
     monkeypatch.setitem(sys.modules, "qiskit_ibm_runtime.executor_estimator", None)
+    # From runtime 0.53 the top-level EstimatorV2 *is* the client-side
+    # primitive; put the server-side one back so this still models < 0.50.
+    try:
+        from qiskit_ibm_runtime.server_side import Estimator as ServerSide
+    except ImportError:  # < 0.53: the top-level name already is server-side
+        pass
+    else:
+        monkeypatch.setattr("qiskit_ibm_runtime.EstimatorV2", ServerSide)
     fast = QuantumQFunction(CIRCUIT_CFG, seed=7)
     obs = np.random.default_rng(3).uniform(0.0, 1.0, size=(2, 4))
     with warnings.catch_warnings(record=True) as caught:
