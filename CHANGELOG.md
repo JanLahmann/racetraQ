@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Container: the QuBins base image moved to its new GitHub org; the
+  Dockerfile now builds `FROM ghcr.io/qubins-org/images:latest-small` (same
+  tag), and `.trivyignore` points at github.com/QuBins-org/qiskit-images.
 - racetraq.org accessibility (family quality scan): purple text uses a lighter
   tint and the active mode button a deeper fill, so both meet WCAG AA 4.5:1;
   the EN/DE buttons are named "EN, English" / "DE, Deutsch" (the visible label
